@@ -35,3 +35,6 @@
 .idea
 .vscode
 
+
+# Rust
+/target
