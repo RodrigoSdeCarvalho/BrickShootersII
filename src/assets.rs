@@ -10,6 +10,13 @@ use macroquad::prelude::*;
 
 use crate::game::{GameEvent, ShotOwner};
 
+/// Gain applied to every sound. The audio backend mixes by plain summation
+/// with no limiter, and the music is mastered to 0 dBFS, so at full volume
+/// every hit sound on top of it clipped (about 0.2% of samples in a simulated
+/// session, all audible as crackle on hits). Halving everything keeps the
+/// original balance and leaves the loudest overlaps at about -0.7 dBFS.
+const MASTER_VOLUME: f32 = 0.5;
+
 macro_rules! asset {
     ($path:literal) => {
         include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/", $path))
@@ -84,7 +91,7 @@ impl Audio {
 
     pub fn start_music(&self) {
         if let Some(music) = &self.music {
-            play_sound(music, PlaySoundParams { looped: true, volume: 1.0 });
+            play_sound(music, PlaySoundParams { looped: true, volume: MASTER_VOLUME });
         }
     }
 
@@ -101,7 +108,7 @@ impl Audio {
             // the shot sound instead of stacking on top of it. Keep that:
             // stacking 5 player + 4 enemy shots per second is just noise.
             stop_sound(sound);
-            play_sound(sound, PlaySoundParams { looped: false, volume: 1.0 });
+            play_sound(sound, PlaySoundParams { looped: false, volume: MASTER_VOLUME });
         }
     }
 }
